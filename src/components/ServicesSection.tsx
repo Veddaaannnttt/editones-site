@@ -1,11 +1,12 @@
 import { Clapperboard, Laptop, Megaphone } from 'lucide-react';
 import { AUDIENCE_SEGMENTS, AudienceItem } from '../data/editones';
 import { Reveal } from './Reveal';
+import { SectionHeading } from './SectionHeading';
 
 function renderIcon(icon: AudienceItem['icon']) {
   const props = {
-    size: 24,
-    strokeWidth: 1.75,
+    size: 32,
+    strokeWidth: 1.5,
     className: 'text-pulse-cyan shrink-0',
     'aria-hidden': true as const,
   };
@@ -23,47 +24,37 @@ export function ServicesSection() {
   return (
     <section
       id="services"
-      className="bg-deep-navy text-white py-20 lg:py-28 border-b border-white/[0.08] scroll-mt-20"
+      className="bg-deep-navy text-white py-24 md:py-32 lg:py-36 border-b border-white/[0.08] scroll-mt-20"
     >
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-14 xl:px-16 flex flex-col gap-10">
+      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-14 xl:px-16 flex flex-col gap-12 lg:gap-16">
         <Reveal>
-          <div className="flex flex-col gap-3 max-w-2xl">
-            <h2 className="font-display-chivo font-black text-[28px] md:text-[40px] leading-[1.08] tracking-[-0.025em] text-white uppercase">
-              BUILT FOR
-            </h2>
-            <p className="font-subhead-prociono text-[22px] leading-[1.38] text-pulse-cyan">
-              Creators, founders, and brands who refuse boring edits.
-            </p>
-          </div>
+          <SectionHeading
+            title="Built For"
+            subhead="Creators, founders, and brands who refuse boring edits."
+          />
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        {/* Open editorial list: big index + icon, title, description */}
+        <ol className="flex flex-col">
           {AUDIENCE_SEGMENTS.map((segment, index) => (
-            <Reveal key={segment.id} className="h-full" delay={index * 90}>
-              <article className="rounded-[8px] bg-ink-black border border-white/[0.08] overflow-hidden flex flex-col h-full transition-colors duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-pulse-cyan/50">
-                {/* Thin top Pulse Cyan hairline bar */}
-                <div className="h-[2px] w-full bg-pulse-cyan shrink-0" />
-                <div className="p-8 flex flex-col gap-6 flex-1">
-                  <div className="flex items-center justify-between gap-4">
-                    {renderIcon(segment.icon)}
-                    <span className="font-display-chivo font-bold text-[12px] tracking-[0.06em] text-white/45 tabular-nums">
-                      0{index + 1}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col gap-2.5">
-                    <h3 className="font-display-chivo font-extrabold text-[22px] leading-[1.25] tracking-[-0.015em] text-white">
-                      {segment.title}
-                    </h3>
-                    <p className="font-body-headland text-[17px] leading-[1.65] text-white/[0.78] max-w-[34ch] text-pretty">
-                      {segment.description}
-                    </p>
-                  </div>
+            <Reveal key={segment.id} delay={index * 90}>
+              <li className="group grid grid-cols-1 md:grid-cols-[180px_minmax(0,1fr)_minmax(0,1.05fr)] gap-4 md:gap-10 items-start py-8 md:py-10 border-t border-white/[0.14] last:border-b">
+                <div className="flex items-center gap-5 md:flex-col md:items-start md:gap-6">
+                  <span className="font-display-chivo font-black text-[48px] md:text-[68px] leading-none tracking-[-0.04em] text-pulse-cyan tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  {renderIcon(segment.icon)}
                 </div>
-              </article>
+                <h3 className="font-display-chivo font-extrabold text-[26px] md:text-[36px] leading-[1.1] tracking-[-0.025em] text-white uppercase transition-colors duration-200 group-hover:text-pulse-cyan">
+                  {segment.title}
+                </h3>
+                <p className="font-body-headland text-[17px] md:text-[18px] leading-[1.65] text-white/[0.75] max-w-[46ch] text-pretty">
+                  {segment.description}
+                </p>
+              </li>
             </Reveal>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

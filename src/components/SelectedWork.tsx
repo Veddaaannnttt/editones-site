@@ -1,8 +1,15 @@
 import { CSSProperties, useState } from 'react';
 import { Play } from 'lucide-react';
-import { PORTFOLIO_VIDEOS, formatTag, type PortfolioFilter, type VideoItem } from '../data/portfolio';
-import { useMagnetic } from '../hooks/useMagnetic';
+import {
+  PORTFOLIO_VIDEOS,
+  formatTag,
+  getThumbSrc,
+  getThumbSrcSet,
+  type PortfolioFilter,
+  type VideoItem,
+} from '../data/portfolio';
 import { Reveal } from './Reveal';
+import { SectionHeading } from './SectionHeading';
 
 const FILTER_TABS: { id: PortfolioFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -17,55 +24,68 @@ interface SelectedWorkProps {
 function PortfolioCard({
   item,
   onSelect,
+  number,
   isPortrait,
   stretchPortrait = false,
   delay = 0,
 }: {
   item: VideoItem;
   onSelect: (item: VideoItem) => void;
+  /** Two-digit display index in the current view, e.g. "01" */
+  number: string;
   isPortrait: boolean;
   stretchPortrait?: boolean;
   delay?: number;
 }) {
-  const magnetic = useMagnetic<HTMLElement>();
-
   return (
     <Reveal className={stretchPortrait ? 'h-full' : ''} delay={delay}>
-      <article
-        onPointerMove={magnetic.onPointerMove}
-        onPointerLeave={magnetic.onPointerLeave}
-        className={`video-tile group w-full rounded-[8px] bg-deep-navy border border-white/[0.08] overflow-hidden flex flex-col hover:border-pulse-cyan/70 ${
-          stretchPortrait ? 'h-full' : ''
-        }`}
-      >
+      <article className={`video-tile group flex flex-col ${stretchPortrait ? 'h-full' : ''}`}>
         <button
           type="button"
           onClick={() => onSelect(item)}
           aria-label={`Preview ${item.title}`}
-          className="text-left flex flex-col w-full h-full flex-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pulse-cyan"
+          className="text-left flex flex-col gap-4 w-full h-full flex-1 cursor-pointer rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pulse-cyan"
         >
           <div
-            className={`relative w-full ${
+            className={`frame-lift relative w-full overflow-hidden rounded-[8px] border border-white/[0.08] bg-deep-navy group-hover:border-pulse-cyan/60 ${
               stretchPortrait
                 ? 'aspect-[9/16] md:aspect-auto md:flex-1 md:min-h-0'
                 : isPortrait
                   ? 'aspect-[9/16]'
                   : 'aspect-[16/9]'
-            } overflow-hidden bg-ink-black`}
+            }`}
           >
             <img
-              src={item.image}
+              src={getThumbSrc(item)}
+              srcSet={getThumbSrcSet(item)}
+              sizes={
+                isPortrait
+                  ? '(min-width: 1024px) 28vw, (min-width: 768px) 30vw, 100vw'
+                  : '(min-width: 1024px) 50vw, (min-width: 768px) 52vw, 100vw'
+              }
+              width={isPortrait ? 768 : 1376}
+              height={isPortrait ? 1376 : 768}
               alt={item.alt}
-              className="w-full h-full object-cover transition-transform duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] group-hover:contrast-[1.06]"
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover transition-[transform,filter] duration-[500ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.05] group-hover:contrast-[1.05]"
             />
-            <div className="absolute inset-0 bg-ink-black/28 flex items-center justify-center transition-colors duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:bg-ink-black/12">
+
+            <div
+              className="absolute inset-0 bg-ink-black/15 transition-colors duration-300 group-hover:bg-ink-black/40"
+              aria-hidden="true"
+            />
+            <span
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center w-11 h-11 md:w-12 md:h-12 rounded-full bg-ink-black/60 border border-white/25 transition-colors duration-200 group-hover:bg-pulse-cyan group-hover:border-pulse-cyan"
+              aria-hidden="true"
+            >
               <Play
-                size={isPortrait ? 32 : 34}
+                size={16}
                 strokeWidth={1.75}
-                className="text-white/95 fill-white/95 transition-all duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-110 group-hover:text-pulse-cyan group-hover:fill-pulse-cyan"
-                aria-hidden="true"
+                className="text-white fill-white translate-x-[1px] transition-colors duration-200 group-hover:text-ink-black group-hover:fill-ink-black"
               />
-            </div>
+            </span>
+
             <span className="font-display-chivo font-bold text-[12px] tracking-[0.04em] absolute top-3 left-3 rounded-[4px] bg-ink-black/90 text-pulse-cyan px-2 py-0.5 tabular-nums">
               {item.aspectLabel}
             </span>
@@ -79,17 +99,22 @@ function PortfolioCard({
             </div>
           </div>
 
-          {/* Tight balanced footer — zero wasted vertical space */}
-          <div className="px-4 py-3.5 flex flex-col gap-1 border-t border-white/[0.08] mt-auto">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-display-chivo font-bold text-[12px] tracking-[0.04em] text-pulse-cyan uppercase truncate">
-                {formatTag(item)}
-              </span>
-              <span className="font-display-chivo font-bold text-[12px] text-white/65 tabular-nums shrink-0">
+          {/* Editorial caption below the frame */}
+          <div className="flex flex-col gap-2 px-0.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="font-display-chivo font-bold text-[11px] tracking-[0.14em] text-white/40 tabular-nums">
+                  {number}
+                </span>
+                <span className="font-display-chivo font-bold text-[11px] tracking-[0.14em] text-pulse-cyan uppercase truncate">
+                  {formatTag(item)}
+                </span>
+              </div>
+              <span className="font-display-chivo font-bold text-[12px] text-white/50 tabular-nums shrink-0">
                 {item.duration}
               </span>
             </div>
-            <h3 className="font-display-chivo font-bold text-[18px] leading-[1.25] tracking-[-0.015em] text-white">
+            <h3 className="font-display-chivo font-bold text-[19px] md:text-[21px] leading-[1.2] tracking-[-0.015em] text-white transition-colors duration-200 group-hover:text-pulse-cyan">
               {item.title}
             </h3>
           </div>
@@ -117,28 +142,25 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
 
   // Any extra videos added to portfolio.ts render automatically below the main grid.
   const extraItems = [...shortFormItems.slice(2), ...longFormItems.slice(4)];
+  const num = (position: number) => String(position).padStart(2, '0');
   return (
     <section
       id="work"
-      className="bg-ink-black text-white py-20 lg:py-28 border-b border-white/[0.08] scroll-mt-20"
+      className="bg-ink-black text-white py-24 md:py-32 lg:py-36 border-b border-white/[0.08] scroll-mt-20"
     >
-      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-14 xl:px-16 flex flex-col gap-10">
+      <div className="mx-auto w-full max-w-[1920px] px-6 md:px-10 lg:px-14 xl:px-16 flex flex-col gap-12">
         {/* Header + ONLY 3 Filter Tabs */}
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/[0.08]">
-            <div className="flex flex-col gap-3">
-              <h2 className="font-display-chivo font-black text-[28px] md:text-[40px] leading-[1.08] tracking-[-0.025em] text-white uppercase">
-                OUR PORTFOLIO
-              </h2>
-              <p className="font-subhead-prociono text-[22px] leading-[1.38] text-pulse-cyan">
-                Let the edits speak first.
-              </p>
-            </div>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]">
+            <SectionHeading
+              title="Our Portfolio"
+              subhead="Let the edits speak first."
+            />
 
             <div
               role="tablist"
               aria-label="Filter portfolio by format"
-              className="flex flex-wrap items-center gap-2"
+              className="flex flex-wrap items-center gap-7"
             >
               {FILTER_TABS.map((tab) => {
                 const isSelected = activeFilter === tab.id;
@@ -149,13 +171,17 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveFilter(tab.id)}
-                    className={`min-h-[40px] rounded-[8px] px-4 py-2 font-display-chivo font-bold text-[13px] tracking-[0.01em] cursor-pointer select-none transition-colors duration-[150ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pulse-cyan ${
-                      isSelected
-                        ? 'bg-pulse-cyan text-ink-black border border-pulse-cyan'
-                        : 'bg-deep-navy text-white border border-white/[0.08] hover:border-pulse-cyan/70'
+                    className={`relative min-h-[40px] px-0 pb-2 font-display-chivo font-bold text-[13px] tracking-[0.14em] uppercase cursor-pointer select-none transition-colors duration-[150ms] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pulse-cyan rounded-[4px] ${
+                      isSelected ? 'text-white' : 'text-white/45 hover:text-white'
                     }`}
                   >
                     {tab.label}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-0 right-0 bottom-0 h-[2px] bg-pulse-cyan origin-left transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                        isSelected ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
                   </button>
                 );
               })}
@@ -163,15 +189,16 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
           </div>
         </Reveal>
 
-        {/* View 1: ALL — True-Format Asymmetric Grid (3:4:3 ratio locks portrait & stacked landscape heights cleanly) */}
+        {/* View 1: ALL — True-Format Asymmetric Grid */}
         {activeFilter === 'all' && (
-          <div className="flex flex-col gap-6">
-            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,3fr)] gap-6 md:items-stretch">
+          <div className="flex flex-col gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,3fr)] gap-x-6 gap-y-12 md:items-stretch">
               {/* Left 9:16 Portrait */}
               {leftPortrait && (
                 <PortfolioCard
                   item={leftPortrait}
                   onSelect={onSelectWork}
+                  number={num(1)}
                   isPortrait
                   stretchPortrait
                   delay={0}
@@ -179,11 +206,12 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
               )}
 
               {/* Center Stacked 16:9 Landscapes */}
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-12">
                 {centerTopLandscape && (
                   <PortfolioCard
                     item={centerTopLandscape}
                     onSelect={onSelectWork}
+                    number={num(2)}
                     isPortrait={false}
                     delay={80}
                   />
@@ -192,6 +220,7 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
                   <PortfolioCard
                     item={centerBottomLandscape}
                     onSelect={onSelectWork}
+                    number={num(3)}
                     isPortrait={false}
                     delay={140}
                   />
@@ -203,6 +232,7 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
                 <PortfolioCard
                   item={rightPortrait}
                   onSelect={onSelectWork}
+                  number={num(4)}
                   isPortrait
                   stretchPortrait
                   delay={60}
@@ -211,11 +241,12 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
             </div>
 
             {/* Bottom Row: 2 Wide 16:9 Landscapes */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12 items-start">
               {bottomLeftLandscape && (
                 <PortfolioCard
                   item={bottomLeftLandscape}
                   onSelect={onSelectWork}
+                  number={num(5)}
                   isPortrait={false}
                   delay={40}
                 />
@@ -224,6 +255,7 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
                 <PortfolioCard
                   item={bottomRightLandscape}
                   onSelect={onSelectWork}
+                  number={num(6)}
                   isPortrait={false}
                   delay={100}
                 />
@@ -232,12 +264,13 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
 
             {/* Extra videos (7th item onward) */}
             {extraItems.length > 0 && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12 items-start">
                 {extraItems.map((item, index) => (
                   <PortfolioCard
                     key={item.id}
                     item={item}
                     onSelect={onSelectWork}
+                    number={num(7 + index)}
                     isPortrait={item.aspectLabel === '9:16'}
                     delay={(index % 3) * 80}
                   />
@@ -249,12 +282,13 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
 
         {/* View 2: SHORT-FORM — Clean vertical 9:16 tiles in a neat row */}
         {activeFilter === 'short-form' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-12 items-start">
             {shortFormItems.map((item, index) => (
               <PortfolioCard
                 key={item.id}
                 item={item}
                 onSelect={onSelectWork}
+                number={num(index + 1)}
                 isPortrait
                 delay={index * 80}
               />
@@ -264,12 +298,13 @@ export function SelectedWork({ onSelectWork }: SelectedWorkProps) {
 
         {/* View 3: LONG-FORM — Wide 16:9 tiles in a balanced 2-column grid */}
         {activeFilter === 'long-form' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12 items-start">
             {longFormItems.map((item, index) => (
               <PortfolioCard
                 key={item.id}
                 item={item}
                 onSelect={onSelectWork}
+                number={num(index + 1)}
                 isPortrait={false}
                 delay={(index % 2) * 80}
               />

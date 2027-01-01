@@ -23,7 +23,7 @@ Open `http://localhost:5173/` to preview locally.
 
 - `DESIGN.md` — Locked Editones brand system (colors, typography, radii, anti-slop rules).
 - `HANDOFF.md` — Concise guardrails for continuing work in external coding agents.
-- `public/images/` — Local portfolio & hero video thumbnail assets (6 JPEGs).
+- `public/images/` — Local portfolio & hero video thumbnail assets: JPG originals plus smaller WebP versions used by the site.
 - `src/data/portfolio.ts` — All Hero and "OUR PORTFOLIO" video items (single file to edit when adding videos).
 - `src/data/editones.ts` — Site content (audience cards, strengths, process steps) and the WhatsApp helper (`WHATSAPP_NUMBER` placeholder).
 - `src/components/` — Modular React components (`Navbar`, `Hero`, `SelectedWork`, `ServicesSection`, `StrengthsStrip`, `ProcessSection`, `PricingSection`, `Footer`, `StartProjectModal`, `PreviewModal`, `EditonesMark`).
@@ -48,11 +48,16 @@ Open `src/data/portfolio.ts` and add one object to `PORTFOLIO_VIDEOS` (or to `HE
   image: '/images/thumb_my_new_video.jpg', // thumbnail inside public/images/
   alt: 'Fitness Ad edit preview',      // alt text for the thumbnail
   notes: 'Short description shown in the lightbox.',
+  outcome: 'One short result line shown at the top of the lightbox.', // optional
   videoUrl: 'https://www.youtube.com/watch?v=VIDEO_ID', // optional YouTube link
 }
 ```
 
 - Put the thumbnail file in `public/images/` and start the `image` path with `/images/`.
+- The site loads WebP versions of the thumbnail (the JPG is the source file). Create the matching WebP files next to the JPG:
+  - Landscape `16:9`: `<name>-480.webp`, `<name>-960.webp`, `<name>-1376.webp`
+  - Portrait `9:16`: `<name>-480.webp`, `<name>-768.webp`
+  - Example: `npx sharp-cli -i public/images/thumb_my_new_video.jpg -o public/images/thumb_my_new_video-960.webp -f webp -q 78 resize 960`
 - `format` decides which tab shows the card. `aspectLabel` sets the tile shape.
 - `videoUrl` is optional. Leave it as `''` to show the thumbnail only. A YouTube watch, share, Shorts, or embed link plays inside the lightbox.
 - No iframe loads on page load. The video embed is created only when a visitor clicks a card.

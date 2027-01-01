@@ -50,6 +50,7 @@ export function App() {
               image: frame.image,
               alt: frame.alt,
               notes: frame.notes,
+              outcome: frame.outcome,
               videoUrl: frame.videoUrl,
             })
           }
@@ -66,6 +67,7 @@ export function App() {
               image: item.image,
               alt: item.alt,
               notes: item.notes,
+              outcome: item.outcome,
               videoUrl: item.videoUrl,
             })
           }

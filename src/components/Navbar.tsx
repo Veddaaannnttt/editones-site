@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { EditonesMark } from './EditonesMark';
 import { BlurFade } from './magicui/blur-fade';
@@ -14,6 +14,42 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+
+  // Mark the nav link for the section under the header as you scroll.
+  useEffect(() => {
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const probe = 140; // just below the 80px header
+      let current: string | null = null;
+
+      for (const link of NAV_LINKS) {
+        const section = document.querySelector(link.href);
+        if (!section) continue;
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) {
+          current = link.href;
+          break;
+        }
+      }
+      setActiveHref(current);
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 bg-ink-black border-b border-white/[0.08]">
@@ -35,15 +71,21 @@ export function Navbar() {
 
         {/* Center: Clean single-line Chivo links with flat Pulse Cyan underline sweep */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 xl:gap-8">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="nav-link whitespace-nowrap font-display-chivo font-bold text-[14px] tracking-[0.02em] text-white/90 hover:text-pulse-cyan transition-colors duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-[4px] px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pulse-cyan"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = activeHref === link.href;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={`nav-link whitespace-nowrap font-display-chivo font-bold text-[14px] tracking-[0.02em] transition-colors duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] rounded-[4px] px-1 py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pulse-cyan ${
+                  isActive ? 'text-pulse-cyan' : 'text-white/90 hover:text-pulse-cyan'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Right: Solid Signal Blue (#007EA7) CTA + Mobile Menu Toggle */}
@@ -78,16 +120,22 @@ export function Navbar() {
             aria-label="Mobile navigation"
             className="bg-ink-black border-t border-white/[0.08] px-6 py-4 flex flex-col gap-2"
           >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="font-display-chivo font-bold text-[15px] text-white hover:text-pulse-cyan py-3 border-b border-white/[0.08] last:border-b-0 transition-colors duration-[140ms]"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = activeHref === link.href;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`font-display-chivo font-bold text-[15px] py-3 border-b border-white/[0.08] last:border-b-0 transition-colors duration-[140ms] ${
+                    isActive ? 'text-pulse-cyan' : 'text-white hover:text-pulse-cyan'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <a
               href={buildWhatsAppUrl("Hi Editones, I'm ready to start a project.")}
               target="_blank"

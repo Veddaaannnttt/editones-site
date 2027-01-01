@@ -15,7 +15,6 @@ export interface StrengthItem {
 
 export interface ProcessStep {
   number: string;
-  label: string;
   title: string;
   description: string;
 }
@@ -72,19 +71,16 @@ export const STRENGTHS: StrengthItem[] = [
 export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '01',
-    label: 'STEP 01',
     title: 'Drop Raw Footage',
     description: 'Upload clips to your shared Google Drive folder.',
   },
   {
     number: '02',
-    label: 'STEP 02',
     title: 'We Edit & Design',
     description: 'Cuts, pacing, color grade, captions, and sound design.',
   },
   {
     number: '03',
-    label: 'STEP 03',
     title: 'Review & Publish',
     description: 'Fast timestamped feedback on WhatsApp, final export delivered.',
   },

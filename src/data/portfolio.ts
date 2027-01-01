@@ -27,6 +27,8 @@ export interface VideoItem {
   alt: string;
   /** Short description shown inside the lightbox */
   notes: string;
+  /** One-line result or purpose shown at the top of the lightbox */
+  outcome?: string;
   /** Optional YouTube link (watch, share, Shorts, or embed). Empty = thumbnail only. */
   videoUrl?: string;
 }
@@ -34,6 +36,30 @@ export interface VideoItem {
 /** Card label built from the niche and aspect ratio, e.g. "TALKING HEAD · 9:16" */
 export function formatTag(video: Pick<VideoItem, 'niche' | 'aspectLabel'>): string {
   return `${video.niche.toUpperCase()} · ${video.aspectLabel}`;
+}
+
+/**
+ * Thumbnails are stored as WebP variants in public/images/:
+ *   landscape: <name>-480.webp, <name>-960.webp, <name>-1376.webp
+ *   portrait:  <name>-480.webp, <name>-768.webp
+ * When you add a new thumbnail, create the same WebP variants from the JPG.
+ */
+function thumbBase(image: string): string {
+  return image.replace(/\.(jpe?g|png|webp)$/i, '');
+}
+
+/** Default WebP source (largest available variant). */
+export function getThumbSrc(video: Pick<VideoItem, 'image' | 'aspectLabel'>): string {
+  const maxWidth = video.aspectLabel === '9:16' ? 768 : 1376;
+  return `${thumbBase(video.image)}-${maxWidth}.webp`;
+}
+
+/** Responsive WebP srcset for the thumbnail. */
+export function getThumbSrcSet(video: Pick<VideoItem, 'image' | 'aspectLabel'>): string {
+  const widths = video.aspectLabel === '9:16' ? [480, 768] : [480, 960, 1376];
+  return widths
+    .map((width) => `${thumbBase(video.image)}-${width}.webp ${width}w`)
+    .join(', ');
 }
 
 /** Top hero strip tiles (2 portrait + 2 landscape keeps the desktop strip balanced). */
@@ -49,6 +75,7 @@ export const HERO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_talking_head.jpg',
     alt: 'Talking head vertical edit preview',
     notes: 'Kinetic hook captions, J-cut pacing, and custom sound design for vertical retention.',
+    outcome: 'Raw talking-head takes turned into a tight, caption-led cut.',
     videoUrl: '',
   },
   {
@@ -62,6 +89,7 @@ export const HERO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_saas_demo.jpg',
     alt: 'SaaS product demo preview',
     notes: 'Smooth UI motion zooms, cursor callouts, and crisp product narration pacing.',
+    outcome: 'A complex product made simple in under two minutes.',
     videoUrl: '',
   },
   {
@@ -75,6 +103,7 @@ export const HERO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_real_estate.jpg',
     alt: 'Real estate walkthrough preview',
     notes: 'Speed-ramped architectural transitions, DaVinci Resolve color grade, and spatial audio.',
+    outcome: 'A twilight walkthrough that sells the space before the tour.',
     videoUrl: '',
   },
   {
@@ -88,6 +117,7 @@ export const HERO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_ugc_ad.jpg',
     alt: 'UGC direct response ad preview',
     notes: 'Thumb-stopping 3-second visual opener, clean lower thirds, and direct-response pacing.',
+    outcome: 'A scroll-stopping opener made to drive clicks.',
     videoUrl: '',
   },
 ];
@@ -107,6 +137,7 @@ export const PORTFOLIO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_talking_head.jpg',
     alt: 'Founder Authority Hook edit',
     notes: 'Tight breath-removed pacing, crisp frame-synced captions, and subtle B-roll punch-ins.',
+    outcome: 'A strong first impression that builds trust fast.',
     videoUrl: '',
   },
   {
@@ -120,6 +151,7 @@ export const PORTFOLIO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_saas_demo.jpg',
     alt: 'Analytics Launch Film edit',
     notes: 'High-clarity UI motion graphics, rhythmic feature reveals, and clean audio mastering.',
+    outcome: 'Feature-heavy software made clear in one smooth flow.',
     videoUrl: '',
   },
   {
@@ -133,6 +165,7 @@ export const PORTFOLIO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_real_estate.jpg',
     alt: 'Twilight Glass Villa Tour edit',
     notes: 'Filmic DaVinci Resolve grade, stabilized flow cuts, and atmospheric soundscape.',
+    outcome: 'A calm, cinematic tour that lets the property lead.',
     videoUrl: '',
   },
   {
@@ -146,6 +179,7 @@ export const PORTFOLIO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_ugc_ad.jpg',
     alt: 'Matte Skincare Direct Ad edit',
     notes: 'Conversion-focused vertical framing, fast tactile product cuts, and bold callout typography.',
+    outcome: 'A short, direct ad built to hold attention to the offer.',
     videoUrl: '',
   },
   {
@@ -159,6 +193,7 @@ export const PORTFOLIO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_educational.jpg',
     alt: 'Color Grading Breakdown edit',
     notes: 'Split-screen node comparisons, clear chapter markers, and sustained long-form retention.',
+    outcome: 'A clear teaching edit that keeps viewers to the end.',
     videoUrl: '',
   },
   {
@@ -172,6 +207,7 @@ export const PORTFOLIO_VIDEOS: VideoItem[] = [
     image: '/images/thumb_vsl.jpg',
     alt: 'B2B Pipeline Pitch VSL edit',
     notes: 'Authority-driven narrative structure, custom data motion graphics, and zero fluff.',
+    outcome: 'A direct pitch with no filler, made to earn the next call.',
     videoUrl: '',
   },
 ];

@@ -1,7 +1,7 @@
 import { CSSProperties, useEffect, useRef } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { buildWhatsAppUrl } from '../data/editones';
-import type { VideoFormat } from '../data/portfolio';
+import { getThumbSrc, getThumbSrcSet, type VideoFormat } from '../data/portfolio';
 
 export interface PreviewMedia {
   title: string;
@@ -12,6 +12,8 @@ export interface PreviewMedia {
   image: string;
   alt: string;
   notes: string;
+  /** One-line result or purpose shown at the top of the lightbox */
+  outcome?: string;
   /** Optional YouTube link. The iframe is created only while the lightbox is open. */
   videoUrl?: string;
 }
@@ -98,7 +100,16 @@ export function PreviewModal({ media, onClose, onRequestSimilar }: PreviewModalP
         />
       ) : (
         <>
-          <img src={media.image} alt={media.alt} className="w-full h-full object-cover" />
+          <img
+            src={getThumbSrc(media)}
+            srcSet={getThumbSrcSet(media)}
+            sizes={isPortrait ? '(min-width: 768px) 280px, 260px' : '(min-width: 768px) 640px, 100vw'}
+            width={isPortrait ? 768 : 1376}
+            height={isPortrait ? 1376 : 768}
+            alt={media.alt}
+            decoding="async"
+            className="w-full h-full object-cover"
+          />
           <div className="pointer-events-none absolute inset-0 bg-ink-black/10" />
           <span className="font-display-chivo font-bold text-[12px] tracking-[0.04em] absolute top-3 left-3 rounded-[4px] bg-ink-black/90 text-pulse-cyan px-2 py-0.5 tabular-nums">
             {media.aspectLabel}
@@ -116,6 +127,16 @@ export function PreviewModal({ media, onClose, onRequestSimilar }: PreviewModalP
 
   const details = (
     <div className="flex flex-col gap-5 min-w-0">
+      {media.outcome && (
+        <div className="flex flex-col gap-1.5 border-l-2 border-pulse-cyan pl-4">
+          <span className="font-display-chivo font-bold text-[11px] tracking-[0.2em] text-pulse-cyan uppercase">
+            Outcome
+          </span>
+          <p className="font-subhead-prociono text-[20px] leading-[1.35] text-white text-pretty">
+            {media.outcome}
+          </p>
+        </div>
+      )}
       <p className="font-body-headland text-[17px] leading-[1.65] text-white/[0.85] max-w-prose text-pretty">
         {media.notes}
       </p>
