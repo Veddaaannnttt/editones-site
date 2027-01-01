@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "anti-slop-design": {
+      "commit": "7bf8caa3ca6c25183189599c190c34c0f8fa82c8",
+      "computedHash": "43b8c27efb9f3da9a49d53de13c2a9fb03a2383aace08688efef02eb43db6fb0",
+      "skillPath": "SKILL.md",
+      "source": "wwewtech/anti-slop-design",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
